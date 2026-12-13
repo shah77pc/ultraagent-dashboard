@@ -1,7 +1,7 @@
 {
   "name": "ultraagent-dashboard",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "description": "Local browser dashboard for UltraAgent worker status, messages, output, and file-edit claims.",
   "type": "module",
   "bin": {

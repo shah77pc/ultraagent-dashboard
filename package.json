@@ -1,0 +1,20 @@
+{
+  "name": "ultraagent-dashboard",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Local browser dashboard for UltraAgent worker status, messages, output, and file-edit claims.",
+  "type": "module",
+  "bin": {
+    "ultraagent-dashboard": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test server.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

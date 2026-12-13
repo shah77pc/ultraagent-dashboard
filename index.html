@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch UltraAgent workers, live output, and file edits.">
+  <title>UltraAgent Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><strong>UltraAgent</strong><span class="brand-sub">Workspace monitor</span></div>
+    <div class="header-actions"><div class="connection" id="connection" role="status"><i></i><span>Connecting</span></div><button type="button" id="new-agent" class="primary">New agent</button></div>
+  </header>
+  <main class="layout">
+    <section class="floor" aria-labelledby="floor-title">
+      <div class="floor-header">
+        <div><h1 id="floor-title">Workstations</h1><p id="workspace" class="workspace">Loading workspace</p></div>
+        <div class="metrics"><div><strong id="online-count">0</strong><span>Online</span></div><div><strong id="working-count">0</strong><span>Working</span></div><div><strong id="claim-count">0</strong><span>File claims</span></div></div>
+      </div>
+      <section class="work-panel" aria-labelledby="work-title">
+        <div class="work-heading"><h2 id="work-title">Work activity</h2><span id="work-count"></span></div>
+        <div class="work-list" id="work-list"></div>
+      </section>
+      <div class="toolbar">
+        <div id="filters" class="segmented" aria-label="Filter workstations">
+          <button type="button" data-filter="online" aria-pressed="true">Online</button>
+          <button type="button" data-filter="working" aria-pressed="false">Working</button>
+          <button type="button" data-filter="all" aria-pressed="false">All agents</button>
+        </div>
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="search" placeholder="Find an agent" aria-label="Find an agent"></label>
+      </div>
+      <div class="stations" id="stations"></div>
+      <div class="empty" id="empty" hidden><span class="empty-monitor" aria-hidden="true"></span><h2 id="empty-heading">No workers online</h2><p id="empty-detail">Deployed workers will appear here when they connect.</p><button type="button" id="show-all">View all agents</button></div>
+    </section>
+    <aside class="inspector" aria-labelledby="inspector-title">
+      <div class="inspector-head">
+        <div><p class="section-label">Workstation detail</p><h2 id="inspector-title">Select an agent</h2></div>
+        <span class="status" id="selected-status" hidden></span>
+      </div>
+      <dl class="agent-summary" id="agent-summary" hidden></dl>
+      <div class="tabs" role="tablist" aria-label="Workstation detail">
+        <button type="button" role="tab" id="tab-room" data-tab="room" aria-selected="true" aria-controls="panel-room">Room chat</button>
+        <button type="button" role="tab" id="tab-stream" data-tab="stream" aria-selected="false" aria-controls="panel-stream" tabindex="-1">Live stream</button>
+        <button type="button" role="tab" id="tab-files" data-tab="files" aria-selected="false" aria-controls="panel-files" tabindex="-1">Files</button>
+        <button type="button" role="tab" id="tab-activity" data-tab="activity" aria-selected="false" aria-controls="panel-activity" tabindex="-1">Activity</button>
+      </div>
+      <section class="tab-panel" id="panel-room" role="tabpanel" aria-labelledby="tab-room">
+        <div class="room-toolbar"><h3>Messages</h3><button type="button" id="latest-message">Jump to latest</button></div>
+        <div id="room-messages" class="room-messages" tabindex="0" aria-label="Room messages"></div>
+      </section>
+      <section class="tab-panel" id="panel-stream" role="tabpanel" aria-labelledby="tab-stream" hidden>
+        <div class="stream-block"><h3><span class="stream-symbol" aria-hidden="true">▸</span> Answer text</h3><pre id="answer">Select a workstation to watch its output.</pre></div>
+        <div class="stream-block"><h3><span class="reason-symbol" aria-hidden="true">◇</span> Reasoning summary</h3><pre id="reasoning">Summaries appear when the model provides them.</pre></div>
+      </section>
+      <section class="tab-panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+        <h3>Active edit claims</h3><div id="claims"></div>
+        <h3>Recent file activity</h3><div id="files"></div>
+      </section>
+      <section class="tab-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
+        <ol class="activity" id="activity"></ol>
+      </section>
+      <form id="send-form" class="send-form" hidden>
+        <label for="message">Message this agent</label><div><input id="message" name="message" maxlength="4000" required placeholder="Write a message"><button type="submit" class="primary">Send</button></div>
+      </form>
+      <p id="notice" class="notice" role="status"></p>
+    </aside>
+  </main>
+  <dialog id="deploy-dialog">
+    <form id="deploy-form" method="dialog">
+      <h2>Deploy an agent</h2>
+      <label for="agent-id">Name</label><input id="agent-id" name="id" required maxlength="48" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,47}" placeholder="research">
+      <label for="assignment">Initial assignment <span>(optional)</span></label><textarea id="assignment" name="text" maxlength="4000" rows="3"></textarea>
+      <div class="dialog-actions"><button type="button" id="cancel-deploy">Cancel</button><button type="submit" class="primary">Deploy</button></div>
+      <p id="deploy-notice" class="notice" role="status"></p>
+    </form>
+  </dialog>
+  <template id="station-template">
+    <button type="button" class="station">
+      <span class="station-top"><strong class="agent-name"></strong><span class="status"></span></span>
+      <span class="desk" aria-hidden="true">
+        <span class="monitor"><span class="screen"><span class="screen-prompt">›</span><span class="screen-text"></span><span class="screen-cursor"></span></span><span class="monitor-power"></span></span>
+        <span class="stand"></span><span class="operator-figure"><span class="operator-head"></span><span class="operator-body"></span></span><span class="keyboard"></span><span class="mouse"></span>
+      </span>
+      <span class="station-action"></span>
+      <span class="station-file"><span class="file-icon" aria-hidden="true"></span><span class="file-label"></span></span>
+    </button>
+  </template>
+</body>
+</html>

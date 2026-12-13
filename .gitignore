@@ -1,0 +1,8 @@
+node_modules/
+.ultraagent/
+.env
+.env.*
+*.log
+*.sqlite*
+*.db
+coverage/

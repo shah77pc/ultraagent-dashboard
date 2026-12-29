@@ -2,7 +2,7 @@
 
 [![Dashboard tests](https://github.com/shah77pc/ultraagent-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/shah77pc/ultraagent-dashboard/actions/workflows/tests.yml)
 
-A local browser monitor for an UltraAgent workspace. It shows worker availability, recent activity, room messages, tool output, and file-edit claims in one live view.
+I built UltraAgent Dashboard to monitor a local UltraAgent workspace in a browser. I bring worker availability, recent activity, room messages, tool output, and file-edit claims together in one live view.
 
 ![UltraAgent Dashboard running against an empty local workspace](docs/dashboard-empty-workspace.png)
 
